@@ -10,10 +10,24 @@ updates:
       prefix: "chore"
       include: "scope"
     groups:
-      production-dependencies:
+      production-minor-patch:
         dependency-type: "production"
-      development-dependencies:
+        update-types:
+          - "minor"
+          - "patch"
+      development-minor-patch:
         dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      production-major:
+        dependency-type: "production"
+        update-types:
+          - "major"
+      development-major:
+        dependency-type: "development"
+        update-types:
+          - "major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -23,3 +37,11 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    groups:
+      actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+      actions-major:
+        update-types:
+          - "major"

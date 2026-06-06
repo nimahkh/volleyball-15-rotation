@@ -101,6 +101,12 @@ async function waitForServer(url: string, timeoutMs = 20_000) {
 }
 
 async function drawTeamSideLine() {
+  await agent([
+    "eval",
+    `document.querySelector('[aria-label="Coach strategy volleyball court"]')?.scrollIntoView({ block: 'center' });`,
+  ]);
+  await agent(["wait", "150"]);
+
   const getCourtBoxScript = `
     (() => {
       const court = document.querySelector('[aria-label="Coach strategy volleyball court"]');
@@ -189,7 +195,10 @@ async function main() {
     );
     await agent(["click", "[aria-label^='Switch to']"]);
 
-    await agent(["find", "role", "button", "click", "--name", "Start"]);
+    await agent([
+      "eval",
+      `document.querySelector('form button[type="submit"]')?.click();`,
+    ]);
     await agent(["wait", "--text", "Receive"]);
     await expectPage(
       "lineup flow shows rotation controls and styled court",
@@ -205,7 +214,11 @@ async function main() {
     );
     await agent(["screenshot", `${screenshotDir}/rotation-court-mobile.png`]);
 
-    await agent(["find", "role", "button", "click", "--name", "Next"]);
+    await agent([
+      "eval",
+      `document.querySelector('[aria-label="Next rotation"]')?.click();`,
+    ]);
+    await agent(["wait", "150"]);
     await expectPage(
       "rotation next button advances rotation",
       `
@@ -237,7 +250,10 @@ async function main() {
     );
     await agent(["screenshot", `${screenshotDir}/coach-board-mobile.png`]);
 
-    await agent(["find", "role", "button", "click", "--name", "Draw Lines"]);
+    await agent([
+      "eval",
+      `document.querySelector('[aria-label="Toggle drawing lines"]')?.click();`,
+    ]);
     await agent(["wait", "150"]);
     await drawTeamSideLine();
     await expectPage(

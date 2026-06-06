@@ -417,6 +417,7 @@ export function AppContent() {
 
             <div className="flex items-center justify-between gap-2">
               <Button
+                aria-label="Previous rotation"
                 onClick={() => {
                   prevRotation();
                   recordUsageSignal("rotation-nav");
@@ -436,6 +437,7 @@ export function AppContent() {
                 animation.
               </div>
               <Button
+                aria-label="Next rotation"
                 onClick={() => {
                   nextRotation();
                   recordUsageSignal("rotation-nav");

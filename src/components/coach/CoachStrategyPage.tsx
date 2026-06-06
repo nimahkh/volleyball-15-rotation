@@ -1642,6 +1642,7 @@ export function CoachStrategyPage({
 
             <div className="shrink-0 grid grid-cols-2 gap-2 lg:grid-cols-4">
               <Button
+                aria-label="Toggle drawing lines"
                 aria-pressed={isDrawingEnabled}
                 onClick={() => {
                   setDrawingEnabled((current) => !current);
