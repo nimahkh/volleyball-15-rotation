@@ -32,3 +32,57 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => false,
   }),
 });
+
+if (typeof globalThis.ResizeObserver !== "function") {
+  class ResizeObserverMock {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+
+  Object.defineProperty(globalThis, "ResizeObserver", {
+    writable: true,
+    value: ResizeObserverMock,
+  });
+}
+
+if (typeof HTMLCanvasElement !== "undefined") {
+  Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+    writable: true,
+    value: () => ({
+      scale: () => {},
+      clearRect: () => {},
+      fillRect: () => {},
+      strokeRect: () => {},
+      beginPath: () => {},
+      closePath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      bezierCurveTo: () => {},
+      quadraticCurveTo: () => {},
+      arc: () => {},
+      rect: () => {},
+      fill: () => {},
+      stroke: () => {},
+      save: () => {},
+      restore: () => {},
+      translate: () => {},
+      rotate: () => {},
+      setTransform: () => {},
+      resetTransform: () => {},
+      fillText: () => {},
+      strokeText: () => {},
+      measureText: () => ({ width: 0 }),
+      drawImage: () => {},
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      createPattern: () => null,
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+      setLineDash: () => {},
+      getLineDash: () => [],
+      clip: () => {},
+      transform: () => {},
+      globalAlpha: 1,
+      canvas: document.createElement("canvas"),
+    }),
+  });
+}

@@ -730,6 +730,40 @@ function getDrillStateFromPayload(payload: SharedDrillPayload | null) {
   };
 }
 
+function buildSharedDrillUrl(payload: SharedDrillPayload) {
+  const encoded = encodeSharedPayload(payload);
+  const url = new URL(window.location.href);
+  url.pathname = "/coach";
+  url.searchParams.set("drill", encoded);
+  return url;
+}
+
+function createSharedPayloadFromState({
+  audience,
+  drillTitle,
+  scenario,
+  steps,
+}: {
+  audience: DrillAudience;
+  drillTitle: string;
+  scenario: DrillScenario;
+  steps: DrillStep[];
+}): SharedDrillPayload {
+  return {
+    version: 1,
+    title: drillTitle,
+    scenario,
+    audience,
+    steps: steps.map((step) => ({
+      id: step.id,
+      title: step.title,
+      instruction: step.instruction,
+      chips: cloneChips(step.chips),
+      drawLines: cloneDrawLines(step.drawLines),
+    })),
+  };
+}
+
 export function CoachStrategyPage({
   isDark,
   onOpenSupport,
@@ -786,30 +820,60 @@ export function CoachStrategyPage({
     ? chips
     : chips.filter((chip) => chip.side === "team");
 
+  function applySharedPayload(payload: SharedDrillPayload) {
+    const nextState = getDrillStateFromPayload(payload);
+    stopPlaybackTimer(previewTimerRef);
+    setDrillTitle(nextState.drillTitle);
+    setScenario(nextState.scenario);
+    setAudience(nextState.audience);
+    setSteps(nextState.steps);
+    setCurrentStepId(nextState.currentStepId);
+    setActiveChipId(null);
+    setDragState(null);
+    setDrawState(null);
+    setDrawingEnabled(false);
+    setPreviewing(false);
+    setStepTransitioning(false);
+    setPlaybackMode("inline");
+    setCinemaMode(false);
+    setCinemaReplayReady(false);
+    setShouldHighlightPlay(true);
+    stepCounterRef.current = nextState.steps.length;
+  }
+
+  async function sharePayload(payload: SharedDrillPayload) {
+    const url = buildSharedDrillUrl(payload);
+    window.history.replaceState({}, "", url.toString());
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: payload.title,
+          url: url.toString(),
+        });
+        return;
+      } catch {
+        // Fall through to clipboard when the native share sheet is canceled or unavailable.
+      }
+    }
+
+    await navigator.clipboard.writeText(url.toString());
+  }
+
   useEffect(() => {
     function syncFromUrl() {
       const sharedValue = new URLSearchParams(window.location.search).get("drill");
-      const nextState = getDrillStateFromPayload(
-        sharedValue ? decodeSharedDrillPayload(sharedValue) : null,
+      const payload = sharedValue ? decodeSharedDrillPayload(sharedValue) : null;
+      applySharedPayload(
+        payload ?? {
+          version: 1,
+          title: "Coach Drill",
+          scenario: "serve-receive",
+          audience: "team",
+          steps: [createStep("step-1", "Setup", BASE_CHIPS, [])],
+        },
       );
-
-      stopPlaybackTimer(previewTimerRef);
-      setDrillTitle(nextState.drillTitle);
-      setScenario(nextState.scenario);
-      setAudience(nextState.audience);
-      setSteps(nextState.steps);
-      setCurrentStepId(nextState.currentStepId);
-      setActiveChipId(null);
-      setDragState(null);
-      setDrawState(null);
-      setDrawingEnabled(false);
-      setPreviewing(false);
-      setStepTransitioning(false);
-      setPlaybackMode("inline");
-      setCinemaMode(false);
-      setCinemaReplayReady(false);
       setShouldHighlightPlay(false);
-      stepCounterRef.current = nextState.steps.length;
     }
 
     window.addEventListener("popstate", syncFromUrl);
@@ -1066,39 +1130,14 @@ export function CoachStrategyPage({
 
   async function shareDrill() {
     onSupportSignal("share-drill");
-    const payload: SharedDrillPayload = {
-      version: 1,
-      title: drillTitle,
-      scenario,
-      audience,
-      steps: steps.map((step) => ({
-        id: step.id,
-        title: step.title,
-        instruction: step.instruction,
-        chips: cloneChips(step.chips),
-        drawLines: cloneDrawLines(step.drawLines),
-      })),
-    };
-    const encoded = encodeSharedPayload(payload);
-    const url = new URL(window.location.href);
-
-    url.pathname = "/coach";
-    url.searchParams.set("drill", encoded);
-    window.history.replaceState({}, "", url.toString());
-
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: drillTitle,
-          url: url.toString(),
-        });
-        return;
-      } catch {
-        // Fall through to clipboard when the native share sheet is canceled or unavailable.
-      }
-    }
-
-    await navigator.clipboard.writeText(url.toString());
+    await sharePayload(
+      createSharedPayloadFromState({
+        drillTitle,
+        scenario,
+        audience,
+        steps,
+      }),
+    );
   }
 
   function renderCourt(
@@ -1216,12 +1255,14 @@ export function CoachStrategyPage({
               isDark={isDark}
               variant="primary"
               size="sm"
-              className={`rounded-full border-rose-500 bg-gradient-to-r from-rose-500 via-pink-500 to-orange-400 text-white shadow-[0_0_0_4px_rgba(251,113,133,0.18),0_12px_28px_rgba(244,63,94,0.28)] transition-transform hover:-translate-y-0.5 ${
-                isDark ? "ring-1 ring-rose-300/30" : ""
-              } animate-pulse`}
+              className="relative overflow-hidden rounded-full border-rose-300 bg-[linear-gradient(135deg,_#e11d48_0%,_#f97316_46%,_#facc15_100%)] text-white shadow-[0_0_0_3px_rgba(244,63,94,0.18),0_14px_30px_rgba(225,29,72,0.32)] transition-transform before:absolute before:inset-y-0 before:left-[-45%] before:w-1/3 before:skew-x-[-20deg] before:bg-white/35 before:transition-transform before:duration-700 hover:-translate-y-0.5 hover:before:translate-x-[360%]"
             >
-              <span aria-hidden="true" className="mr-1 text-red-100">♥</span>
-              Support
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="text-white drop-shadow">
+                  ♥
+                </span>
+                Support
+              </span>
             </Button>
           </div>
           <div className="text-right">
@@ -1247,7 +1288,11 @@ export function CoachStrategyPage({
                     aria-hidden="true"
                     className={`absolute inset-y-0 w-1/2 rounded-[1rem] shadow-sm transition-transform duration-300 ease-out ${
                       isDark ? "bg-sky-600" : "bg-white"
-                    } ${activePanelTab === "builder" ? "translate-x-0" : "translate-x-full"}`}
+                    } ${
+                      activePanelTab === "builder"
+                        ? "translate-x-0"
+                        : "translate-x-full"
+                    }`}
                   />
                   {[
                     { key: "builder" as const, label: "Build" },
@@ -1524,6 +1569,7 @@ export function CoachStrategyPage({
                     </div>
                   </div>
                 </div>
+
               </div>
             </section>
           </aside>

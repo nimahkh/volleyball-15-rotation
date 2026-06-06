@@ -175,12 +175,14 @@ export function AppContent() {
               isDark={isDark}
               size="sm"
               variant="primary"
-              className={`rounded-full border-rose-500 bg-gradient-to-r from-rose-500 via-pink-500 to-orange-400 text-white shadow-[0_0_0_4px_rgba(251,113,133,0.18),0_12px_28px_rgba(244,63,94,0.28)] transition-transform hover:-translate-y-0.5 ${
-                isDark ? "ring-1 ring-rose-300/30" : ""
-              } animate-pulse`}
+              className="relative overflow-hidden rounded-full border-rose-300 bg-[linear-gradient(135deg,_#e11d48_0%,_#f97316_46%,_#facc15_100%)] text-white shadow-[0_0_0_3px_rgba(244,63,94,0.18),0_14px_30px_rgba(225,29,72,0.32)] transition-transform before:absolute before:inset-y-0 before:left-[-45%] before:w-1/3 before:skew-x-[-20deg] before:bg-white/35 before:transition-transform before:duration-700 hover:-translate-y-0.5 hover:before:translate-x-[360%]"
             >
-              <span aria-hidden="true" className="mr-1 text-red-100">♥</span>
-              Support
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="text-white drop-shadow">
+                  ♥
+                </span>
+                Support
+              </span>
             </Button>
             <Button
               aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
@@ -242,6 +244,14 @@ export function AppContent() {
             >
               Enter your lineup. Long names are truncated automatically.
             </p>
+            <Button
+              type="submit"
+              variant="primary"
+              isDark={isDark}
+              className="w-full rounded-full px-4"
+            >
+              Start
+            </Button>
             <div className="grid grid-cols-1 gap-3">
               {ROLES.map(({ key, label }) => (
                 <div key={key} className="space-y-1">
@@ -271,16 +281,6 @@ export function AppContent() {
                   />
                 </div>
               ))}
-            </div>
-            <div className="flex items-center justify-end pt-2">
-              <Button
-                type="submit"
-                variant="primary"
-                isDark={isDark}
-                className="rounded-full px-4"
-              >
-                Start
-              </Button>
             </div>
           </form>
         )}

@@ -33,7 +33,7 @@ export function SupportModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-[11px] font-black uppercase tracking-[0.24em] text-sky-500">
+            <div className="text-[11px] font-black uppercase tracking-[0.24em] text-amber-500">
               Support This App
             </div>
             <h2 id="support-modal-title" className="mt-1 text-xl font-black">
